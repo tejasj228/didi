@@ -1,0 +1,86 @@
+﻿/* Tactile matte dark claymorphism buttons — zero gradients, physical clay push */
+html body .ant-btn {
+  position: relative;
+  font-family: "DM Sans Variable", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: 14px;
+  border: 1px solid #353540;
+  background: #25252d;
+  color: #f4f4f6;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.42);
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+html body .ant-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  background: #2d2d37;
+  border-color: #4a4a58;
+  color: #ffffff;
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+}
+
+html body .ant-btn:not(:disabled):active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Primary solid neon-volt clay CTA with ultra-crisp dark ink (16:1 contrast) */
+html body .ant-btn-primary:not(:disabled),
+html body .ant-segmented-item-selected,
+html body .ant-segmented-thumb {
+  background: #d2ff37;
+  color: #111113;
+  border-color: #e4ff7a;
+  font-weight: 700;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.44),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(128, 160, 0, 0.55);
+}
+
+html body .ant-btn-primary:not(:disabled):hover {
+  background: #dfff61;
+  border-color: #eeff99;
+  color: #111113;
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.52),
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(128, 160, 0, 0.5);
+}
+
+html body .ant-btn-primary:not(:disabled):active {
+  background: #c0ec22;
+  color: #111113;
+  transform: translateY(2px) scale(0.98);
+}
+
+html body .ant-btn-dangerous:not(:disabled) {
+  background: #2c1b20;
+  border-color: #5c2b37;
+  color: #fb7185;
+}
+
+html body .ant-btn-dangerous:not(:disabled):hover {
+  background: #3a2028;
+  border-color: #fb7185;
+  color: #fda4af;
+}
+
+html :focus-visible {
+  outline: 2px solid #d2ff37;
+  outline-offset: 2px;
+}

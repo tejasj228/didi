@@ -1,0 +1,1 @@
+Atelier Capsule is a personal closet for web and mobile. Make photo import easy, keep local styling available without credentials, and let people edit suggestions before saving. React 18 and Ant Design 5. Support keyboard and reduced motion.

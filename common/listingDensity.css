@@ -1,0 +1,46 @@
+﻿.pair {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  border-radius: 16px;
+  border: 1px solid #2e2e38;
+  background: #222229;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.34),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.38);
+  font-weight: 600;
+  color: var(--ink);
+  transition:
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.pair:hover {
+  transform: translateY(-2px);
+  background: #282831;
+  border-color: #464654;
+}
+
+.pair b {
+  margin-left: auto;
+}
+
+.pair svg,
+.pair img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 11px;
+  background: #17171c;
+  padding: 4px;
+}
+
+.ant-table .ant-table-cell {
+  padding: 6px 10px !important;
+}

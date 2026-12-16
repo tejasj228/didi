@@ -1,0 +1,1 @@
+User direction — playful illustrated fashion studio with quirky neo-brutalism. Lead with photo import beside a three-step animated closet. Schibsted display, Public Sans body and IBM Plex Mono metrics. Plum outlines and crisp offset edges on lavender, gold and paper. Carry garment illustrations into the daily outfit slip.

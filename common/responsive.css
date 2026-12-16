@@ -1,0 +1,154 @@
+﻿html body .ant-modal {
+  top: 0;
+  margin: auto;
+  padding: 0;
+}
+html body .ant-modal-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 20px);
+  border-radius: 24px !important;
+  border: 1px solid #353540;
+  background: #1d1d23 !important;
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.72),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.48) !important;
+}
+html body .ant-modal-body {
+  overflow: auto;
+  padding: 6px;
+}
+html body .ant-modal-wrap {
+  display: flex;
+  background: rgba(8, 8, 10, 0.72);
+}
+
+@media (max-height: 760px) and (min-width: 961px) {
+  html .stage > svg {
+    max-height: 310px;
+  }
+  html .hero h1 {
+    font-size: min(5.4vw, 72px);
+  }
+  html .hero p {
+    margin: 16px 0 22px;
+  }
+  html .landing header {
+    height: 72px;
+  }
+  html .controls {
+    padding: 16px;
+  }
+  html .controls label {
+    margin: 10px 0 5px;
+  }
+}
+
+@media (max-width: 1080px) {
+  html .workspace {
+    height: auto;
+  }
+  html .workspace .ant-splitter,
+  html .workspace .ant-splitter-panel {
+    display: block;
+    height: auto !important;
+    overflow: visible;
+    max-height: none !important;
+  }
+  html .workspace .ant-splitter-bar {
+    display: none;
+  }
+  html .workspace .panel {
+    height: auto;
+  }
+  html .workspace .slip__paper {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 960px) {
+  html .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 32px 0;
+  }
+  html .hero section {
+    order: 0;
+  }
+  html .hero figure {
+    max-width: 520px;
+    width: 100%;
+    margin: auto;
+  }
+  html .landing {
+    width: 90%;
+  }
+  html .landing header {
+    height: 68px;
+  }
+  html .hero h1 {
+    font-size: clamp(42px, 10vw, 72px);
+  }
+  html .brand {
+    font-size: 18px;
+    gap: 8px;
+  }
+  html .brand svg {
+    width: 34px;
+  }
+  html .hero p {
+    font-size: 16px;
+    margin: 18px 0 22px;
+  }
+  html .hero .actions .ant-btn {
+    flex: auto;
+  }
+  html .workspace {
+    padding: 12px;
+  }
+  html .workspace .panel {
+    padding: 16px;
+  }
+  html .ctx-bar {
+    justify-content: center;
+  }
+  html .editor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html .review {
+    display: block;
+  }
+  html .review > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  html .review img,
+  html .review svg {
+    width: 78px;
+  }
+  html .grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  }
+  html .books {
+    grid-template-columns: 1fr;
+  }
+  html .pieces {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  html .flow-steps div {
+    font-size: 13px;
+    gap: 5px;
+  }
+  html .stage button {
+    width: 32px;
+    height: 32px;
+  }
+  html .landing .ant-btn {
+    padding-inline: 12px;
+  }
+  html .workspace .ant-select {
+    max-width: 100%;
+  }
+}

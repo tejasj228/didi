@@ -1,0 +1,6 @@
+models/
+*.png
+check.mjs
+engine.test.js
+.next/
+node_modules/

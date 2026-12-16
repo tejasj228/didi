@@ -1,0 +1,872 @@
+﻿:root {
+  /* Pure matte charcoal clay ladder + ONE singular neon accent (#D2FF37). Zero gradients. */
+  --bg: #111113;
+  --clay-low: #17171b;
+  --clay-mid: #1e1e24;
+  --clay-high: #27272f;
+  --line: #31313b;
+  --line-soft: #26262f;
+
+  --ink: #f4f4f6;
+  --ink-80: #d4d4dc;
+  --slate: #9d9da8;
+  --slate-2: #71717c;
+
+  --accent: #d2ff37;
+  --accent-ink: #111113;
+  --accent-tint: #282f16;
+  --accent-border: #556620;
+
+  --orchid: #df5bff;
+  --orchid-ink: #140919;
+  --orchid-text: #f09eff;
+  --orchid-tint: #2b1833;
+  --orchid-border: #6f3387;
+
+  --success: #4ade80;
+  --success-tint: #172b20;
+  --success-border: #2a543b;
+  --danger: #fb7185;
+
+  --clay-panel-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.52),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.48);
+  --clay-card-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.42),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.44);
+
+  --display: "Space Grotesk Variable", sans-serif;
+  --body: "DM Sans Variable", sans-serif;
+  --mono: "JetBrains Mono Variable", monospace;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  caret-color: var(--accent);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+body,
+.ant-app {
+  font-family: var(--body);
+  color: var(--ink);
+}
+
+/* Custom dark matte clay pill scrollbars across every pane, splitter, modal & dropdown */
+*,
+html .ant-splitter-panel,
+html .ant-modal-body,
+html .ant-select-dropdown,
+html .scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #3d3d4a #131317;
+}
+*::-webkit-scrollbar,
+html .ant-splitter-panel::-webkit-scrollbar,
+html .ant-modal-body::-webkit-scrollbar,
+html .ant-table ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+  background: #131317;
+}
+*::-webkit-scrollbar-track,
+html .ant-splitter-panel::-webkit-scrollbar-track,
+html .ant-modal-body::-webkit-scrollbar-track {
+  background: #131317;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb,
+html .ant-splitter-panel::-webkit-scrollbar-thumb,
+html .ant-modal-body::-webkit-scrollbar-thumb,
+html .ant-table ::-webkit-scrollbar-thumb {
+  background: #3d3d4a;
+  border-radius: 999px;
+  border: 2px solid #131317;
+}
+*::-webkit-scrollbar-thumb:hover,
+html .ant-splitter-panel::-webkit-scrollbar-thumb:hover {
+  background: var(--orchid);
+}
+*::-webkit-scrollbar-thumb:active,
+html .ant-splitter-panel::-webkit-scrollbar-thumb:active {
+  background: var(--accent);
+}
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+h1,
+h2,
+h3,
+.brand,
+.ant-modal-title,
+.flow-steps {
+  font-family: var(--display) !important;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--ink);
+}
+
+h2 {
+  font-size: clamp(22px, 2.1vw, 34px);
+  line-height: 1.12;
+}
+
+h3 {
+  font-size: 18px;
+  margin: 16px 0 8px;
+}
+
+b,
+.state,
+.books p,
+.review small {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+
+small {
+  display: block;
+  color: var(--slate);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Landing layout */
+.landing {
+  width: 88%;
+  margin: auto;
+  max-width: 1380px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+header,
+.brand,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header,
+.spread {
+  justify-content: space-between;
+}
+header {
+  height: 76px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.brand {
+  font-size: 21px;
+  gap: 11px;
+  letter-spacing: -0.03em;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  align-items: center;
+  flex: 1;
+  padding: 36px 0 56px;
+  gap: 40px;
+  perspective: 1200px;
+}
+
+h1 {
+  font-size: clamp(50px, 5.4vw, 82px);
+  line-height: 1.02;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.hero p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.6;
+  color: var(--slate);
+  max-width: 44ch;
+  margin: 22px 0 28px;
+  text-wrap: pretty;
+}
+
+.hero section {
+  padding-right: 2%;
+}
+
+.hero .actions .ant-btn {
+  height: 50px;
+  padding-inline: 22px;
+  font-size: 15px;
+  border-radius: 16px;
+}
+.hero .actions {
+  gap: 14px;
+}
+
+.hero small {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--slate-2);
+}
+.hero small span {
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+/* Matte sculpted 3D clay showcase frame */
+figure {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--clay-mid);
+  box-shadow: var(--clay-panel-shadow);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+figure:hover {
+  transform: perspective(1000px) rotateY(-3deg) rotateX(2deg) translateY(-4px);
+}
+
+.stage {
+  position: relative;
+  background: #151519;
+  padding: 4% 0;
+}
+.stage > svg {
+  width: 100%;
+  display: block;
+}
+.stage button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--clay-high);
+  color: var(--ink);
+  width: 36px;
+  height: 36px;
+  box-shadow: var(--clay-card-shadow);
+  font-size: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.stage button:hover {
+  transform: scale(1.08);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.flow-steps {
+  display: flex;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  background: var(--clay-low);
+}
+.flow-steps div {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  gap: 8px;
+  padding: 15px 0;
+  color: var(--slate);
+}
+.flow-steps div + div {
+  border-left: 1px solid var(--line-soft);
+}
+.flow-steps span {
+  position: absolute;
+  inset: 5px;
+  border-radius: 12px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-border);
+  z-index: -1;
+}
+.flow-steps div:has(.phase) b {
+  font-size: 12px;
+}
+
+/* Sculpted matte dark clay panels */
+.panel {
+  border: 1px solid var(--line);
+  background: var(--clay-mid);
+  border-radius: 24px;
+  box-shadow: var(--clay-panel-shadow);
+  padding: 24px;
+  min-width: 0;
+}
+
+.workspace {
+  padding: 18px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.ctx-bar {
+  padding: 11px 18px;
+  height: auto;
+  min-height: 62px;
+  border-radius: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.ctx-bar .brand {
+  font-size: 19px;
+}
+
+.kpi {
+  display: grid;
+  text-align: center;
+  font-size: 11px;
+  color: var(--slate);
+  background: var(--clay-low);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  padding: 6px 13px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.kpi b {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.workspace .ant-splitter,
+.scroll {
+  min-height: 0;
+  flex: 1;
+}
+.scroll {
+  overflow: auto;
+}
+.workspace .ant-splitter-panel {
+  padding: 2px 8px 10px 2px;
+}
+.workspace .ant-splitter-bar {
+  margin-inline: 4px;
+}
+.workspace .ant-splitter-bar-dragger:hover:before {
+  background: var(--accent);
+}
+
+.controls label,
+.editor label {
+  display: block;
+  color: var(--slate);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+
+.pills {
+  gap: 8px;
+}
+.pills .ant-btn {
+  border-radius: 999px;
+  font-size: 12.5px;
+  padding-inline: 14px;
+}
+
+.controls .ant-select,
+.editor .ant-select {
+  width: 100%;
+}
+.actions {
+  margin: 22px 0 0;
+}
+.actions .ant-btn {
+  height: 44px;
+}
+.controls .actions .ant-btn {
+  flex: auto;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  margin: 22px 0 10px;
+}
+
+html body .gold,
+.green {
+  background: var(--orchid-tint);
+  color: var(--orchid-text);
+  border: 1px solid var(--orchid-border);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.green {
+  background: var(--success-tint);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.slip__paper {
+  border-radius: 24px;
+  padding-bottom: 24px;
+}
+.slip__paper > div:first-child {
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 12px;
+}
+.slip__paper > div:first-child strong {
+  color: var(--slate);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.slip__paper h2 {
+  margin: 14px 0;
+}
+
+.pieces,
+.grid,
+.editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 14px;
+  perspective: 1000px;
+}
+
+/* Unified matte dark clay garment cards — clothes are the color hero, zero rainbow clutter */
+.pieces button,
+.item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 7px;
+  background: var(--clay-high);
+  padding: 11px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: var(--clay-card-shadow);
+  font-weight: 600;
+  color: var(--ink);
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.24s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.pieces button:hover,
+.item:hover {
+  transform: perspective(750px) translateY(-5px) rotateX(4deg) scale(1.02);
+  background: #2f2f39;
+  border-color: var(--orchid);
+  box-shadow:
+    0 16px 28px rgba(0, 0, 0, 0.56),
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.pieces button:active,
+.item:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.pieces svg,
+.pieces img,
+.grid svg:not(.anticon svg),
+.grid img,
+.review img,
+.review svg {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #16161b;
+  padding: 5px;
+}
+
+.swatches {
+  gap: 6px;
+  margin: 16px 0;
+}
+.swatches span {
+  height: 16px;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* Clean full-border recessed clay note box (no banned left stripe) */
+aside {
+  background: var(--clay-low);
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.36);
+}
+aside strong {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+aside p {
+  margin: 5px 0 0;
+  line-height: 1.6;
+  color: var(--slate);
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.grid.books {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  padding: 2px 8px 12px 2px;
+}
+.mini {
+  display: flex;
+  gap: 6px;
+}
+.mini > * {
+  min-width: 0;
+  flex: 1;
+}
+.item b {
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--orchid-text);
+}
+.scroll .ant-input-affix-wrapper {
+  width: 190px;
+  border-radius: 14px;
+}
+.scroll .ant-select {
+  width: 145px;
+}
+
+.review {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.editor {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.editor label {
+  margin: 0;
+  font-size: 12px;
+}
+.editor label:nth-last-child(-n + 2) {
+  grid-column: span 2;
+}
+.ant-modal-body p {
+  margin: 14px 0;
+  color: var(--ink-80);
+}
+
+.state,
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+.loading {
+  height: 100dvh;
+}
+.state {
+  color: var(--slate);
+}
+
+.ant-message-success {
+  display: flex;
+  align-items: center;
+}
+.ant-message-notice-content {
+  background: var(--clay-high) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  color: var(--ink) !important;
+  box-shadow: var(--clay-panel-shadow) !important;
+}
+
+html body .ctx-bar .ant-segmented {
+  background: var(--clay-low);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+html body .ctx-bar .ant-segmented .ant-segmented-item-selected,
+html body .ctx-bar .ant-segmented .ant-segmented-thumb {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 12px;
+}
+.ant-message * {
+  pointer-events: none !important;
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.quick > * {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .quick {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.reviewFlag {
+  grid-column: 1/-1;
+  color: var(--orchid-text);
+  background: var(--orchid-tint);
+  border: 1px solid var(--orchid-border);
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+
+.orchid-pills .ant-btn-primary:not(:disabled),
+html body .orchid-btn.ant-btn-primary:not(:disabled) {
+  background: var(--orchid);
+  color: var(--orchid-ink);
+  border-color: #f09eff;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.44),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 0 rgba(132, 30, 168, 0.55);
+}
+.orchid-pills .ant-btn-primary:not(:disabled):hover,
+html body .orchid-btn.ant-btn-primary:not(:disabled):hover {
+  background: #e97cff;
+  border-color: #f7c4ff;
+  color: var(--orchid-ink);
+}
+.orchid-pills .ant-btn-primary:not(:disabled):active,
+html body .orchid-btn.ant-btn-primary:not(:disabled):active {
+  background: #cb40ed;
+  color: var(--orchid-ink);
+}
+
+/* 3D Studio Fitting Room — Matte Cyclorama Clay Box (Zero Gradients) */
+.tryOn {
+  display: grid;
+  grid-template-columns: 1.48fr 1fr;
+  gap: 14px;
+  align-items: start;
+  container-type: inline-size;
+}
+
+.fitting {
+  position: relative;
+  background: #151519;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.54),
+    inset 0 2px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.stage3d {
+  height: clamp(370px, 49dvh, 550px);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: #151519;
+}
+.stage3d canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.stage3d canvas:active {
+  cursor: grabbing;
+}
+
+.fitting strong {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 11px var(--mono);
+  border-radius: 999px;
+  padding: 5px 11px;
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.4),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.fitting .fit-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.fitting .fit-tools .ant-btn {
+  border-radius: 999px;
+}
+
+.fit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 9px;
+  background: var(--clay-mid);
+  border-top: 1px solid var(--line-soft);
+}
+.fit-bar small {
+  border-top: 0;
+  padding: 0;
+  font-size: 11.5px;
+  color: var(--slate-2);
+}
+
+.fit-views {
+  display: flex;
+  gap: 4px;
+  background: var(--clay-low);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  padding: 3px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.fit-views button {
+  font: 600 11px var(--mono);
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--slate);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.fit-views button:hover {
+  background: var(--clay-high);
+  color: var(--ink);
+}
+.fit-views button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.tryOn .pieces {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  align-self: center;
+}
+.tryOn .pieces button {
+  flex-direction: row;
+  text-align: left;
+  font-size: 14px;
+  gap: 10px;
+  padding: 9px;
+}
+.tryOn .pieces :is(img, svg) {
+  width: 38%;
+  max-height: 100px;
+  flex: none;
+}
+
+.ant-modal .stage3d {
+  height: min(66dvh, 640px);
+}
+.view3 {
+  margin-bottom: 14px;
+}
+.fitting-loading {
+  height: clamp(370px, 49dvh, 550px);
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 700px) {
+  .tryOn {
+    display: block;
+  }
+  .tryOn .pieces {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tryOn .pieces button {
+    font-size: 12px;
+    gap: 5px;
+    flex-direction: column;
+    text-align: center;
+  }
+  .fit-tools .ant-btn {
+    width: 32px;
+  }
+  .fitting strong {
+    font-size: 10.5px;
+  }
+}
