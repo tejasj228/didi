@@ -57,12 +57,28 @@ try {
   }
 
   await shots("home");
-  const testBuffer = readFileSync("home1280.png");
-  await page.locator("input[type=file]").setInputFiles([
-    { name: "Top1.png", mimeType: "image/png", buffer: testBuffer },
-    { name: "Bottom1.png", mimeType: "image/png", buffer: testBuffer },
-    { name: "Shoes1.png", mimeType: "image/png", buffer: testBuffer },
-  ]);
+  const hasReal = ["models/4.jpg", "models/1.jpg", "models/10.jpg"].every((f) => {
+    try {
+      readFileSync(f);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  if (hasReal) {
+    await page.locator("input[type=file]").setInputFiles([
+      "models/4.jpg",
+      "models/1.jpg",
+      "models/10.jpg",
+    ]);
+  } else {
+    const testBuffer = readFileSync("home1280.png");
+    await page.locator("input[type=file]").setInputFiles([
+      { name: "Top1.png", mimeType: "image/png", buffer: testBuffer },
+      { name: "Bottom1.png", mimeType: "image/png", buffer: testBuffer },
+      { name: "Shoes1.png", mimeType: "image/png", buffer: testBuffer },
+    ]);
+  }
   await page.waitForSelector(".review:visible", { timeout: 30000 });
   const click = (t) => page.getByText(t, { exact: true }).first().click();
   await click("Add to Wardrobe");

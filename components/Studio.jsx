@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import {
   App,
   Button,
@@ -43,15 +42,7 @@ import {
   weather,
 } from "../lib/engine";
 import { identify } from "../lib/local";
-
-const Fitting3D = dynamic(() => import("./Fitting3D"), {
-  ssr: false,
-  loading: () => (
-    <div className="fitting fitting-loading">
-      <Spin />
-    </div>
-  ),
-});
+import Fitting3D from "./Fitting3D";
 
 let dbPromise;
 function getDB() {
@@ -407,24 +398,34 @@ export default function Studio() {
       rows.length < valid.length
         ? valid.length - rows.length + " images could not be read. "
         : "";
+    const scanned = [];
     for (const [i, row] of rows.entries()) {
       report({
-        text: "Local scan · " + (i + 1) + " of " + rows.length,
+        text: "Scanning photo " + (i + 1) + " of " + rows.length,
         pct: Math.round((100 * i) / rows.length),
       });
       try {
-        Object.assign(row, await identify(row.photo));
+        const res = await identify(row.photo);
+        const found = Array.isArray(res?.items) && res.items.length ? res.items : [res];
+        found.forEach((item) => {
+          scanned.push({
+            ...row,
+            ...item,
+            id: crypto.randomUUID(),
+          });
+        });
       } catch (e) {
         console.error(e);
         note +=
           "Local classifier unavailable. Check categories from photo " +
           (i + 1) +
           " onward.";
+        scanned.push(...rows.slice(i));
         break;
       }
     }
     warn(note);
-    review(rows);
+    review(scanned);
     report(null);
   }
 
@@ -711,14 +712,14 @@ export default function Studio() {
                       clear your anchor or edit formality in Wardrobe.
                     </StatePanel>
                   ) : (
-                    <div className="outfit-stage" key={look.pieceIds.join()}>
+                    <div>
                       <div className="row spread">
                         <h2>{look.title}</h2>
                         <b className="gold">{look.score}% match</b>
                       </div>
                       <div className="tryOn">
                         <Fitting3D pieces={ps} />
-                        <div className="pieces">
+                        <div className="pieces" key={look.pieceIds.join()}>
                           {ps.map((p, i) => (
                             <button
                               className="print-line"
@@ -886,12 +887,20 @@ export default function Studio() {
                   onClick={async () => {
                     scanBusy(true);
                     try {
-                      const suggestion = await identify(edit.photo);
-                      open((active) =>
-                        active?.id === edit.id
-                          ? { ...active, ...suggestion }
-                          : active,
-                      );
+                      const res = await identify({
+                        photo: edit.photo,
+                        singleOnly: true,
+                      });
+                      const suggestion = Array.isArray(res?.items)
+                        ? res.items[0]
+                        : res;
+                      if (suggestion) {
+                        open((active) =>
+                          active?.id === edit.id
+                            ? { ...active, ...suggestion, photo: active.photo }
+                            : active,
+                        );
+                      }
                       message.info("Review suggested tags before saving.");
                     } catch {
                       message.error(

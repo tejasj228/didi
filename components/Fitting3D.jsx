@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Button } from "antd";
 import {
   PauseOutlined,
@@ -11,7 +10,7 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined,
 } from "@ant-design/icons";
-import { buildMannequinScene } from "../lib/mannequin";
+import { buildGarments, buildMannequinBase } from "../lib/mannequin";
 
 const VIEWS = [
   { id: "front", label: "Front", pos: [0, 1.0, 4.35] },
@@ -20,9 +19,32 @@ const VIEWS = [
   { id: "back", label: "Back", pos: [0, 1.02, -4.35] },
 ];
 
-export default function Fitting3D({ pieces }) {
+class FittingBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { crashed: false };
+  }
+  static getDerivedStateFromError() {
+    return { crashed: true };
+  }
+  render() {
+    if (this.state.crashed) {
+      return (
+        <div className="fitting">
+          <div className="stage3d">
+            3D preview unavailable on this browser. Reload to retry.
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function Fitting3DInner({ pieces }) {
   const hostRef = useRef(null);
   const apiRef = useRef(null);
+  const sceneCtxRef = useRef(null);
   const [error, setError] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [activeView, setActiveView] = useState("angle");
@@ -33,13 +55,15 @@ export default function Fitting3D({ pieces }) {
         p?.id,
         p?.category,
         p?.colorName,
+        p?.secondaryColor,
         p?.subCategory,
         p?.pattern,
-        p?.photo?.length || 0,
+        p?.fabricRGB?.join(),
       ].join(),
     )
     .join("|");
 
+  // 1. Mount WebGLRenderer + Lights + Static Mannequin Body ONCE (instant, zero teardown!)
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -49,6 +73,7 @@ export default function Fitting3D({ pieces }) {
       renderer = new T.WebGLRenderer({
         alpha: true,
         antialias: true,
+        powerPreference: "high-performance",
         preserveDrawingBuffer: true,
       });
     } catch {
@@ -64,22 +89,14 @@ export default function Fitting3D({ pieces }) {
 
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.94;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     host.appendChild(renderer.domElement);
 
     const scene = new T.Scene();
 
-    // Subtle studio IBL environment for rich ceramic, leather & fabric highlights
-    const pmrem = new T.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmrem.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.2;
-    roomEnv.dispose();
-
-    // Editorial studio portrait perspective camera
+    // Editorial portrait perspective camera
     const camera = new T.PerspectiveCamera(28, 1, 0.1, 30);
     camera.position.set(1.5, 1.04, 4.08);
 
@@ -97,30 +114,30 @@ export default function Fitting3D({ pieces }) {
     controls.update();
     controls.saveState();
 
-    // Clean neutral photographic studio 3-point lighting (true garment color accuracy)
-    const hemi = new T.HemisphereLight(0xfafafa, 0x2c2c34, 0.72);
+    // Fast, crisp 3-point photographic studio lighting (zero PMREM compile stall)
+    const hemi = new T.HemisphereLight(0xfafafa, 0x32323c, 0.9);
     scene.add(hemi);
 
-    const keyLight = new T.DirectionalLight(0xfffdf8, 1.75);
+    const keyLight = new T.DirectionalLight(0xfffdf8, 1.8);
     keyLight.position.set(2.4, 4.4, 3.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(512, 512);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 10;
     keyLight.shadow.camera.left = -1.2;
     keyLight.shadow.camera.right = 1.2;
     keyLight.shadow.camera.top = 2.2;
     keyLight.shadow.camera.bottom = -0.3;
-    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.015;
-    keyLight.shadow.radius = 3;
+    keyLight.shadow.radius = 2.5;
     scene.add(keyLight);
 
-    const rimLight = new T.DirectionalLight(0xe4e4ec, 0.85);
+    const rimLight = new T.DirectionalLight(0xe4e4ec, 0.9);
     rimLight.position.set(-2.6, 2.8, -2.6);
     scene.add(rimLight);
 
-    const fillLight = new T.DirectionalLight(0xf5f5f7, 0.35);
+    const fillLight = new T.DirectionalLight(0xf5f5f7, 0.45);
     fillLight.position.set(-2.2, 1.2, 2.0);
     scene.add(fillLight);
 
@@ -131,7 +148,8 @@ export default function Fitting3D({ pieces }) {
       needsRender = true;
     };
 
-    const cleanupGarments = buildMannequinScene(scene, pieces, requestDraw);
+    const cleanupBase = buildMannequinBase(scene);
+    sceneCtxRef.current = { scene, requestDraw };
 
     const onControlChange = () => {
       needsRender = true;
@@ -230,16 +248,26 @@ export default function Fitting3D({ pieces }) {
 
     return () => {
       alive = false;
+      sceneCtxRef.current = null;
       cancelAnimationFrame(rafId);
       ro.disconnect();
       controls.removeEventListener("change", onControlChange);
       controls.removeEventListener("start", onControlStart);
       controls.dispose();
-      cleanupGarments();
-      envRT.dispose();
-      pmrem.dispose();
+      cleanupBase();
       renderer.dispose();
       renderer.domElement.remove();
+    };
+  }, []);
+
+  // 2. Swap ONLY garment meshes in < 5ms whenever the outfit changes!
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!ctx) return;
+    const cleanupGarments = buildGarments(ctx.scene, pieces, ctx.requestDraw);
+    ctx.requestDraw();
+    return () => {
+      cleanupGarments();
     };
   }, [pieceSignature]);
 
@@ -298,5 +326,13 @@ export default function Fitting3D({ pieces }) {
         <small>Drag to rotate · Scroll to zoom</small>
       </div>
     </div>
+  );
+}
+
+export default function Fitting3D(props) {
+  return (
+    <FittingBoundary>
+      <Fitting3DInner {...props} />
+    </FittingBoundary>
   );
 }
