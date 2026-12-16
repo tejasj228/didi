@@ -14,7 +14,6 @@ import {
   Splitter,
 } from "antd";
 import {
-  AppstoreOutlined,
   CheckOutlined,
   CloudUploadOutlined,
   DeleteOutlined,
@@ -28,7 +27,6 @@ import { openDB } from "idb";
 import dayjs from "dayjs";
 import {
   Picture,
-  Smile,
   StampSuccessIllustration,
   StatePanel,
   WardrobeMark,
@@ -42,7 +40,6 @@ import {
   occasions,
   outfits,
   palette,
-  sample,
   weather,
 } from "../lib/engine";
 import { identify } from "../lib/local";
@@ -540,15 +537,10 @@ export default function Studio() {
                 >
                   Import Photos
                 </Button>
-                <Button
-                  icon={<AppstoreOutlined />}
-                  onClick={() => save({ items: sample(), looks: [] })}
-                >
-                  Load Sample Capsule
-                </Button>
               </div>
               <small>
-                <LockOutlined /> Runs on-device. No API keys. Photos stay local.
+                <LockOutlined /> Runs on-device. Photos are stored locally in
+                this browser&apos;s IndexedDB.
               </small>
             </section>
             <WardrobeProcessGuide />
