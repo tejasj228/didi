@@ -1,5 +1,5 @@
 ﻿:root {
-  /* Pure matte charcoal clay ladder + ONE singular neon accent (#D2FF37). Zero gradients. */
+  /* Matte charcoal surfaces, lime actions and orchid highlights. */
   --bg: #111113;
   --clay-low: #17171b;
   --clay-mid: #1e1e24;
@@ -29,12 +29,10 @@
   --danger: #fb7185;
 
   --clay-panel-shadow:
-    0 18px 36px rgba(0, 0, 0, 0.52),
-    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px rgba(0, 0, 0, 0.52), inset 0 2px 0 rgba(255, 255, 255, 0.08),
     inset 0 -5px 0 rgba(0, 0, 0, 0.48);
   --clay-card-shadow:
-    0 10px 20px rgba(0, 0, 0, 0.42),
-    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 10px 20px rgba(0, 0, 0, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.08),
     inset 0 -4px 0 rgba(0, 0, 0, 0.44);
 
   --display: "Space Grotesk Variable", sans-serif;
@@ -284,7 +282,9 @@ figure:hover {
   height: 36px;
   box-shadow: var(--clay-card-shadow);
   font-size: 14px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
 }
 .stage button:hover {
   transform: scale(1.08);
@@ -514,8 +514,8 @@ html body .gold,
 .pieces img,
 .grid svg:not(.anticon svg),
 .grid img,
-.review img,
-.review svg {
+.review > div:not(.review-fields) > img,
+.review > div:not(.review-fields) > svg {
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
@@ -790,6 +790,9 @@ html body .orchid-btn.ant-btn-primary:not(:disabled):active {
 
 .fit-views {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   gap: 4px;
   background: var(--clay-low);
   border: 1px solid var(--line-soft);
@@ -799,7 +802,7 @@ html body .orchid-btn.ant-btn-primary:not(:disabled):active {
 }
 .fit-views button {
   font: 600 11px var(--mono);
-  padding: 4px 11px;
+  padding: 7px 9px;
   border-radius: 999px;
   color: var(--slate);
   transition:
@@ -869,4 +872,218 @@ html body .orchid-btn.ant-btn-primary:not(:disabled):active {
   .fitting strong {
     font-size: 10.5px;
   }
+}
+
+.fit-bar {
+  container-type: inline-size;
+}
+@container (max-width:400px) {
+  .fit-views {
+    max-width: 270px;
+    border-radius: 18px;
+  }
+  .fit-views button {
+    flex: 1 0 21%;
+    min-height: 32px;
+    padding: 6px 5px;
+  }
+}
+
+.review {
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: start;
+}
+.review > div:not(.review-fields) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.review-fields {
+  min-width: 0;
+  container-type: inline-size;
+}
+.review-fields .quick {
+  margin: 0 0 12px;
+  grid-template-columns: 1.6fr 1fr 1fr auto;
+}
+.cut-row,
+.editor.essentials,
+.editor.more-tags {
+  display: grid;
+  align-items: end;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cut-row {
+  margin-block: 12px;
+  grid-template-columns: minmax(130px, 1.4fr) repeat(
+      auto-fit,
+      minmax(115px, 1fr)
+    );
+}
+.cut-row label,
+.cut-row .color-label,
+.review .editor label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate);
+  min-width: 0;
+  margin: 0;
+}
+.cut-row .ant-select,
+.editor .ant-select {
+  width: 100%;
+  min-width: 0;
+}
+.review .editor.essentials label {
+  grid-column: span 1;
+}
+.review .editor.essentials label:first-child {
+  grid-column: span 2;
+}
+.color-readout,
+.tint-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.color-readout {
+  font: 500 12px var(--mono);
+  color: var(--ink);
+  width: 100%;
+  min-height: 38px;
+  background: var(--clay-low);
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  border-radius: 11px;
+}
+.color-readout:hover {
+  border-color: var(--accent);
+}
+.color-readout i,
+.tint-option i {
+  background: var(--slate);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1px solid #ffffff49;
+  border-radius: 50%;
+}
+.color-readout i {
+  width: 19px;
+  height: 19px;
+}
+.sample-photo {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 47dvh;
+  cursor: crosshair;
+  border-radius: 12px;
+}
+.sample-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 16px;
+}
+
+@container (max-width:530px) {
+  .review-fields .quick,
+  .cut-row,
+  .editor.more-tags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review .editor.essentials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cut-row label:first-child:nth-last-child(3) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 760px) {
+  html .review > div:not(.review-fields) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin: 8px 0;
+    gap: 7px;
+  }
+  html .review > div.review-fields {
+    display: block;
+  }
+  html .review > div:not(.review-fields) img {
+    width: 62px;
+  }
+  .reviewFlag {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  html .review .anticon svg {
+    width: 1em;
+    height: 1em;
+    padding: 0;
+  }
+}
+
+.crop-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0;
+}
+.crop-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.crop-image img {
+  display: block;
+  max-height: 46dvh;
+  max-width: 100%;
+  pointer-events: none;
+}
+.crop-image > div {
+  position: absolute;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 1200px #06060c95;
+  pointer-events: none;
+}
+.crop-image:focus-visible {
+  outline: 2px solid var(--orchid);
+  outline-offset: 4px;
+}
+.fit-bar small {
+  line-height: 1.4;
+  text-align: center;
+}
+@media (max-width: 530px) {
+  .ant-modal .stage3d {
+    height: min(57dvh, 455px);
+  }
+  .fitting .fit-tools {
+    right: 6px;
+    gap: 6px;
+  }
+}
+
+.details-help {
+  font-size: 13px;
+  color: var(--slate);
+}
+.review .editor.more-tags label:nth-last-child(-n + 2) {
+  grid-column: 1 / -1;
+}
+.review .editor.more-tags {
+  row-gap: 12px;
+}
+.review .editor.more-tags textarea {
+  line-height: 1.5;
 }

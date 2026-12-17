@@ -4,7 +4,8 @@ const nextConfig = {
   experimental: {
     outputFileTracingExcludes: {
       "*": [
-        "public/assets/clip.onnx",
+        "public/assets/*.onnx",
+        "public/assets/*.bin",
         "public/assets/*.wasm",
         "models/**",
         "*.png",

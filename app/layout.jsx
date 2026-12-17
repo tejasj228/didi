@@ -6,6 +6,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
+import "../styles/controls.css";
 import "../styles/animations.css";
 import Providers from "../components/Providers";
 

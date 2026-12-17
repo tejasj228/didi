@@ -125,7 +125,7 @@ html body .ant-modal-wrap {
     gap: 10px;
   }
   html .review img,
-  html .review svg {
+  html .review>div:not(.review-fields) > svg {
     width: 78px;
   }
   html .grid {

@@ -1,4 +1,4 @@
-﻿# Run from project root with tokenizer.json and text_model_quantized.onnx in models/.
+# Run from project root with tokenizer.json and text_model_quantized.onnx in models/.
 import json
 import numpy as np
 import onnxruntime as ort
@@ -53,7 +53,7 @@ CATEGORIES = [
 # Stage 2: Distinct, non-overlapping fashion subtypes
 GARMENT_SPECS = [
     # Tops
-    ("Top", "T-shirt", ["a plain crewneck short-sleeve cotton T-shirt", "a casual round-neck tee shirt"]),
+    ("Top", "T-shirt", ["a plain crewneck short-sleeve cotton T-shirt", "a casual round-neck tee shirt", "a loose short sleeved t-shirt with a small chest logo"]),
     ("Top", "graphic tee", ["a T-shirt with a printed graphic logo or artwork on the chest"]),
     ("Top", "polo shirt", ["a short-sleeve polo shirt with a collar and placket buttons"]),
     ("Top", "button-down shirt", ["a collared button-up woven shirt with full front buttons", "a plaid or checkered collared button-down shirt"]),
@@ -64,10 +64,21 @@ GARMENT_SPECS = [
     ("Top", "sweatshirt", ["a long-sleeve fleece crewneck or quarter-zip sweatshirt"]),
     ("Top", "hoodie", ["a hooded sweatshirt hoodie with a hood and drawstrings"]),
     ("Top", "dress", ["a full one-piece women's dress"]),
+    ("Top", "kurta", ["an Indian kurti or kurta tunic, long top with side slits over trousers"]),
+    ("Top", "long sleeve tee", ["a lightweight long sleeve cotton t-shirt"]),
+    ("Top", "sleeveless dress", ["a sleeveless sundress with shoulder straps"]),
+    ("Top", "maxi dress", ["a long ankle-length maxi dress or gown"]),
+    ("Top", "jersey", ["a sports team jersey shirt with numbers"]),
     # Bottoms
+    ("Bottom", "capris", ["cropped capri pants with hems halfway down the calf and exposed ankles", "three quarter length pants ending just below the knee", "capri leggings showing the lower legs"]),
+    ("Bottom", "bermuda shorts", ["knee length Bermuda shorts with bare lower legs"]),
+    ("Bottom", "wide leg trousers", ["wide leg trousers or palazzo pants with a flared hem"]),
+    ("Bottom", "ankle trousers", ["ankle length cropped chinos ending just above the ankle"]),
+    ("Bottom", "mini skirt", ["a very short mini skirt"]),
+    ("Bottom", "maxi skirt", ["a long ankle length skirt"]),
     ("Bottom", "jeans", ["a pair of classic blue or dark denim jeans", "straight or slim denim jeans"]),
     ("Bottom", "denim shorts", ["a pair of denim jean shorts or jorts ending around the knee"]),
-    ("Bottom", "shorts", ["a pair of casual fabric or athletic shorts ending above or at the knee"]),
+    ("Bottom", "shorts", ["a pair of casual fabric or athletic shorts ending above or at the knee", "a pair of short pants"]),
     ("Bottom", "trousers", ["a pair of tailored straight dress trousers or chino pants"]),
     ("Bottom", "cargo pants", ["baggy military utility cargo pants with bulky flap pockets sewn on the thighs"]),
     ("Bottom", "joggers", ["a pair of cuffed fleece jogger sweatpants"]),
@@ -90,13 +101,27 @@ GARMENT_SPECS = [
     ("Shoes", "loafers", ["a pair of slip-on leather dress loafers or formal shoes"]),
     ("Shoes", "sandals", ["a pair of strappy open-toe sandals or flip-flops showing bare toes"]),
     ("Shoes", "heels", ["a pair of women's high-heeled stiletto pumps"]),
+    ("Shoes", "lace-up shoes", ["low cut leather lace up shoes, derby or oxford shoes with rows of metal eyelets", "a close up of casual suede lace-up shoes"]),
+    ("Shoes", "running shoes", ["athletic running shoes with mesh panels and a cushioned midsole"]),
+    ("Shoes", "high-top sneakers", ["ankle height high top basketball sneakers"]),
+    ("Shoes", "slides", ["slip-on open toe rubber pool slides with a wide strap"]),
+    ("Shoes", "flip flops", ["beach flip flop sandals with a V-shaped toe strap"]),
+    ("Shoes", "flats", ["women's flat ballet shoes without a heel"]),
     # Accessories
+    ("Accessory", "beanie", ["a knitted winter beanie"]),
+    ("Accessory", "shoulder bag", ["a purse with a short strap resting under one arm, hobo shoulder bag"]),
+    ("Accessory", "necklace", ["a necklace with pendant or chain jewelry"]),
+    ("Accessory", "bracelet", ["a bracelet or bangle on the wrist"]),
+    ("Accessory", "earrings", ["a pair of earrings"]),
+    ("Accessory", "tie", ["formal necktie"]),
+    ("Accessory", "clutch", ["a small strapless clutch evening bag held by hand"]),
+    ("Accessory", "wallet", ["a small leather wallet or cardholder"]),
     ("Accessory", "side bag", ["a hanging crossbody side bag, sling bag, or shoulder messenger bag with a long strap"]),
     ("Accessory", "tote bag", ["a wide open-top tote bag or shopper handbag with two top handles"]),
-    ("Accessory", "handbag", ["a women's purse or structured shoulder handbag"]),
+    ("Accessory", "handbag", ["a purse or structured handbag with short handles held in the hand"]),
     ("Accessory", "backpack", ["a large two-strap backpack worn on the back"]),
     ("Accessory", "cap", ["a curved-brim baseball cap"]),
-    ("Accessory", "hat", ["a bucket hat, fedora, or knitted beanie hat"]),
+    ("Accessory", "hat", ["a bucket hat, fedora, or wide brim hat"]),
     ("Accessory", "belt", ["a leather waist belt with metal buckle"]),
     ("Accessory", "scarf", ["a fabric neck scarf"]),
     ("Accessory", "sunglasses", ["a pair of dark-lens sunglasses"]),
@@ -116,6 +141,7 @@ for cat, name, phrases in GARMENT_SPECS:
 
 # Stage 3: Pattern detection
 PATTERNS = [
+    ("Floral", ["a flower print fabric with many petals"]),
     ("Solid", ["solid plain single-color fabric with no pattern", "plain solid clothing"]),
     ("Striped", ["wide horizontal or vertical bold striped clothing with parallel lines", "striped rugby or sailor shirt"]),
     ("Checked", ["plaid, checkered, gingham, or tartan grid pattern button-down shirt", "blue and white checkered plaid shirt fabric"]),
@@ -139,10 +165,22 @@ COLOR_SPECS = [
     ("Pink", ["pink rose or pastel pink clothing"]),
     ("Red", ["bright crimson red clothing"]),
     ("Orange", ["bright orange or rust clothing"]),
-    ("Gold", ["bright yellow, mustard, or gold clothing"]),
+    ("Gold", ["mustard or gold colored fabric"]),
+    ("Yellow", ["bright lemon yellow clothing"]),
+    ("Burgundy", ["burgundy maroon clothing"]),
+    ("Teal", ["dark teal turquoise fabric"]),
+    ("Sky blue", ["pale sky blue fabric"]),
 ]
 
+DETAILS = [
+    ("lace", ["a close up showing the shoe tongue, eyelets and laces", "closed toe sneakers with laces", "the top of a lace up shoe"]),
+    ("open", ["a close up of open toe sandal straps", "beach flip flops or slippers", "bare feet wearing strappy sandals"]),
+    ("slip", ["a closed slip on shoe or loafer with no laces", "a leather moccasin or ballet flat"]),
+    ("crossbody", ["a long thin adjustable shoulder strap on a small crossbody or messenger bag","a shoulder sling satchel"]),
+    ("handles", ["a shopper bag with two short handles", "a structured handheld tote or handbag with handles"]),
+]
 out = {
+    "details": [[feature, encode_prompts(phrases)] for feature, phrases in DETAILS],
     "categories": [[cat, encode_prompts(ps)] for cat, ps in CATEGORIES],
     "garments": garments,
     "patterns": [[pat, encode_prompts(ps)] for pat, ps in PATTERNS],
@@ -156,3 +194,7 @@ print(
     f"Encoded {len(CATEGORIES)} categories, {len(garments)} garments, "
     f"{len(PATTERNS)} patterns, {len(COLOR_SPECS)} colors into labels.json"
 )
+
+# Keep the picker in sync without bundling text embeddings on the main thread.
+with open("lib/catalog.json", "w", encoding="utf-8") as f:
+    json.dump({cat: [t for k,t,_ in GARMENT_SPECS if k==cat] for cat,_ in CATEGORIES}, f,indent=2)

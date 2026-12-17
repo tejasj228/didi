@@ -8,7 +8,6 @@ import {
   Popconfirm,
   Progress,
   Segmented,
-  Select,
   Spin,
   Splitter,
 } from "antd";
@@ -33,7 +32,6 @@ import {
 } from "./Art";
 import {
   cats,
-  colors,
   compress,
   matches,
   occasions,
@@ -42,7 +40,22 @@ import {
   weather,
 } from "../lib/engine";
 import { identify } from "../lib/local";
-import Fitting3D from "./Fitting3D";
+import dynamic from "next/dynamic";
+import { Select } from "./StudioSelect";
+import PieceCrop from "./PieceCrop";
+import { QueueFields, Editor } from "./GarmentFields";
+import { previewOutfit, fillDetails, applyRescan } from "../lib/editor";
+import { colorHex } from "../lib/garment";
+
+const Fitting3D = dynamic(() => import("./Fitting3D"), {
+  ssr: false,
+  loading: () => (
+    <div className="fitting-loading">
+      <Spin />
+      Preparing preview
+    </div>
+  ),
+});
 
 let dbPromise;
 function getDB() {
@@ -114,81 +127,6 @@ function Pills({ arr, v, set, className = "" }) {
   );
 }
 
-function QueueFields({ p, set }) {
-  const [expanded, toggle] = useState(false);
-  return (
-    <div>
-      <div className="quick">
-        <Input
-          aria-label="Garment name"
-          value={p.name}
-          onChange={(e) => set({ ...p, name: e.target.value })}
-        />
-        <Select
-          aria-label="Garment category"
-          options={opts(cats)}
-          value={p.category}
-          onChange={(category) => set({ ...p, category })}
-        />
-        <Select
-          aria-label="Garment color"
-          options={opts(colors)}
-          value={p.colorName}
-          onChange={(colorName) => set({ ...p, colorName })}
-        />
-        <Button onClick={() => toggle(!expanded)}>
-          {expanded ? "Close" : "Edit tags"}
-        </Button>
-      </div>
-      {expanded && <Editor p={p} set={set} />}
-    </div>
-  );
-}
-
-function Editor({ p, set }) {
-  const update = (k) => (v) => set({ ...p, [k]: v });
-  return (
-    <div className="editor">
-      {Object.entries({
-        name: "Name",
-        category: "Category",
-        subCategory: "Subtype",
-        colorName: "Color",
-        secondaryColor: "Second color",
-        pattern: "Pattern",
-        formality: "Formality",
-        warmth: "Warmth",
-        occasions: "Occasions",
-        styleNotes: "Styling notes",
-      }).map(([k, title]) => {
-        const choices = {
-          category: cats,
-          colorName: colors,
-          formality: [1, 2, 3, 4],
-          warmth: [1, 2, 3],
-          occasions,
-        }[k];
-        return (
-          <label key={k}>
-            {title}
-            {choices ? (
-              <Select
-                aria-label={title}
-                mode={k === "occasions" ? "multiple" : undefined}
-                value={p[k]}
-                options={opts(choices)}
-                onChange={update(k)}
-              />
-            ) : (
-              <Input value={p[k]} onChange={(e) => update(k)(e.target.value)} />
-            )}
-          </label>
-        );
-      })}
-    </div>
-  );
-}
-
 function Pairs({ p, items, o, open, n = 4 }) {
   const list = matches(p, items, o).slice(0, n);
   return list.length ? (
@@ -248,10 +186,12 @@ function Wardrobe({ items, open }) {
             allowClear
             prefix={<SearchOutlined />}
             placeholder="Search clothes"
+            aria-label="Search clothes"
             value={q}
             onChange={(e) => query(e.target.value)}
           />
           <Select
+            aria-label="Sort wardrobe"
             value={sort}
             options={opts(["Newest", "Most Worn", "Least Worn", "Color"])}
             onChange={order}
@@ -291,6 +231,8 @@ export default function Studio() {
 
   const [tab, setTab] = useState("OOTD");
   const [data, display] = useState(null);
+  const [sources, setSources] = useState([]);
+  const [cropping, setCropping] = useState(false);
   const [queue, review] = useState(null);
   const [progress, report] = useState(null);
   const [warning, warn] = useState("");
@@ -325,7 +267,13 @@ export default function Studio() {
     resize(window.innerWidth <= 1080);
     getDB()
       .then((d) => d.get("closet", "main"))
-      .then((x) => display(x || { items: [], looks: [] }))
+      .then((x) =>
+        display(
+          x
+            ? { ...x, items: (x.items || []).map(fillDetails) }
+            : { items: [], looks: [] },
+        ),
+      )
       .catch(() => fail(true));
 
     const onResize = () => resize(window.innerWidth <= 1080);
@@ -382,50 +330,56 @@ export default function Studio() {
     if (queue || progress || edit || rescanning) return;
     const valid = [...files].filter((f) => f.type.startsWith("image/"));
     if (!valid.length) return message.error("Choose images to upload.");
+    setSources(valid);
     review([]);
     warn("");
-    const rows = [];
-    for (const [i, f] of valid.entries()) {
-      report({
-        text: "Preparing " + (i + 1) + " of " + valid.length,
-        pct: Math.round((i / valid.length) * 100),
-      });
-      try {
-        rows.push(await compress(f));
-      } catch {}
-    }
-    let note =
-      rows.length < valid.length
-        ? valid.length - rows.length + " images could not be read. "
-        : "";
     const scanned = [];
-    for (const [i, row] of rows.entries()) {
+    let failures = 0,
+      unreadable = 0;
+    for (const [i, file] of valid.entries()) {
       report({
-        text: "Scanning photo " + (i + 1) + " of " + rows.length,
-        pct: Math.round((100 * i) / rows.length),
+        text: "Scanning photo " + (i + 1) + " of " + valid.length,
+        pct: Math.round((100 * i) / valid.length),
       });
+      let input;
       try {
-        const res = await identify(row.photo);
-        const found = Array.isArray(res?.items) && res.items.length ? res.items : [res];
-        found.forEach((item) => {
+        input = await compress(file);
+      } catch {
+        unreadable++;
+        continue;
+      }
+      const { source, ...row } = input;
+      try {
+        const res = await identify({
+          photo: source || row.photo,
+          thumbnail: row.photo,
+          original: source ? null : file,
+        });
+        res.items.forEach((item) =>
           scanned.push({
             ...row,
             ...item,
             id: crypto.randomUUID(),
-          });
-        });
+            sourceIndex: i + 1,
+          }),
+        );
       } catch (e) {
         console.error(e);
-        note +=
-          "Local classifier unavailable. Check categories from photo " +
-          (i + 1) +
-          " onward.";
-        scanned.push(...rows.slice(i));
-        break;
+        failures++;
+        scanned.push({ ...row, uncertain: true, sourceIndex: i + 1 });
       }
     }
-    warn(note);
-    review(scanned);
+    warn(
+      [
+        unreadable && unreadable + " photos could not be read.",
+        failures &&
+          failures +
+            " photos need manual tags. The local scanner could not complete them.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    review(scanned.map(fillDetails));
     report(null);
   }
 
@@ -475,14 +429,20 @@ export default function Studio() {
 
   const select = (value, set) => (
     <Select
+      aria-label={set === pin ? "Anchor piece" : "Pair with"}
+      popupMatchSelectWidth={true}
       showSearch
-      optionFilterProp="label"
+      optionFilterProp="search"
       value={value}
       options={[
-        ...(!value || set === pin ? [{ value: "", label: "Any piece" }] : []),
+        ...(!value || set === pin
+          ? [{ value: "", label: "Any piece", search: "Any piece" }]
+          : []),
         ...items.map((p) => ({
           value: p.id,
-          label: p.name + " · " + p.colorName,
+          item: p,
+          label: p.name,
+          search: [p.name, p.colorName, p.category, p.subCategory].join(" "),
         })),
       ]}
       onChange={(v) => {
@@ -549,19 +509,6 @@ export default function Studio() {
         </>
       ) : (
         <>
-          <Modal
-            width={620}
-            title={preview?.title}
-            open={!!preview}
-            destroyOnHidden
-            footer={null}
-            onCancel={() => showFit(null)}
-          >
-            {preview && (
-              <Fitting3D pieces={preview.pieceIds.map(find).filter(Boolean)} />
-            )}
-          </Modal>
-
           <header className="ctx-bar panel">
             {brand}
             <Segmented
@@ -708,7 +655,7 @@ export default function Studio() {
                   </div>
                   {!look ? (
                     <StatePanel type="none">
-                      Choose a compatible top and bottom. Try mild weather,
+                      Choose a top and bottom or a dress. Try mild weather,
                       clear your anchor or edit formality in Wardrobe.
                     </StatePanel>
                   ) : (
@@ -718,7 +665,7 @@ export default function Studio() {
                         <b className="gold">{look.score}% match</b>
                       </div>
                       <div className="tryOn">
-                        <Fitting3D pieces={ps} />
+                        <Fitting3D pieces={ps} onExpand={() => showFit(look)} />
                         <div className="pieces" key={look.pieceIds.join()}>
                           {ps.map((p, i) => (
                             <button
@@ -738,7 +685,7 @@ export default function Studio() {
                           <span
                             key={p.id}
                             style={{
-                              background: palette[p.colorName]?.hex || "#6D3CE8",
+                              background: colorHex(p, palette),
                             }}
                             title={p.colorName}
                           />
@@ -802,7 +749,7 @@ export default function Studio() {
         width={880}
         destroyOnHidden
         open={!!queue}
-        title={"Review photos · " + (queue?.length || 0)}
+        title={"Review pieces · " + (queue?.length || 0)}
         okText="Add to Wardrobe"
         okButtonProps={{
           disabled:
@@ -810,7 +757,12 @@ export default function Studio() {
         }}
         closable={!progress}
         cancelButtonProps={{ disabled: !!progress }}
-        onCancel={() => !progress && review(null)}
+        onCancel={() => {
+          if (!progress && !cropping) {
+            setSources([]);
+            review(null);
+          }
+        }}
         onOk={async () => {
           if (
             await save(
@@ -818,6 +770,7 @@ export default function Studio() {
               queue.length + " pieces added",
             )
           ) {
+            setSources([]);
             review(null);
             reset();
             nav("Wardrobe");
@@ -832,20 +785,40 @@ export default function Studio() {
         ) : (
           <>
             {warning && <StatePanel type="error">{warning}</StatePanel>}
-            <p>
-              Review the on-device tags. Highlighted items need a closer look.
-            </p>
+            <div className="row spread">
+              <p>
+                Details are filled in automatically. Tap a swatch to sample the
+                photo.
+              </p>
+              <Button
+                aria-label="Add missed piece"
+                onClick={() => setCropping(true)}
+                icon={<PlusOutlined />}
+              >
+                Add missed piece
+              </Button>
+            </div>
             <small>
               Formality 1–4 · sporty to formal. Warmth 1–3 · light to heavy.
             </small>
             {queue?.map((p, i) => (
               <div className="review" key={p.id}>
                 {p.uncertain && (
-                  <strong className="reviewFlag">Check type</strong>
+                  <strong className="reviewFlag">Review type &amp; fit</strong>
                 )}
                 <div>
                   <Picture p={p} />
+                  <small>Photo {p.sourceIndex}</small>
                   <Button
+                    size="small"
+                    onClick={() =>
+                      showFit({ title: p.name, pieces: previewOutfit(p) })
+                    }
+                  >
+                    Preview 3D
+                  </Button>
+                  <Button
+                    size="small"
                     danger
                     onClick={() => review(queue.filter((x) => x !== p))}
                   >
@@ -865,13 +838,16 @@ export default function Studio() {
       <Modal
         destroyOnHidden
         open={!!edit}
-        width={690}
+        width={780}
         title="Garment details"
         onCancel={() => open(null)}
         footer={null}
       >
         {edit && (
           <>
+            <div className="details-help">
+              Edit any suggestion. Your changes take priority on future scans.
+            </div>
             <div className="review">
               <div>
                 <Picture p={edit} />
@@ -881,6 +857,14 @@ export default function Studio() {
               <Editor p={edit} set={open} />
             </div>
             <div className="row actions">
+              <Button
+                className="orchid-btn"
+                onClick={() =>
+                  showFit({ title: edit.name, pieces: previewOutfit(edit) })
+                }
+              >
+                Preview in 3D
+              </Button>
               {edit.photo && (
                 <Button
                   loading={rescanning}
@@ -897,11 +881,13 @@ export default function Studio() {
                       if (suggestion) {
                         open((active) =>
                           active?.id === edit.id
-                            ? { ...active, ...suggestion, photo: active.photo }
+                            ? applyRescan(active, suggestion)
                             : active,
                         );
                       }
-                      message.info("Review suggested tags before saving.");
+                      message.info(
+                        "Suggestions refreshed. Your edits are preserved.",
+                      );
                     } catch {
                       message.error(
                         "Local scan failed. You can still edit tags manually.",
@@ -959,6 +945,40 @@ export default function Studio() {
             </div>
             <h3>Best pairings</h3>
             <Pairs p={edit} {...{ items, o, open }} />
+          </>
+        )}
+      </Modal>
+      {cropping && sources.length > 0 && (
+        <PieceCrop
+          files={sources}
+          close={() => setCropping(false)}
+          add={(piece) => {
+            review((old) => [fillDetails(piece), ...old]);
+            setCropping(false);
+            message.success("Piece added to review");
+          }}
+        />
+      )}
+      <Modal
+        width={790}
+        title={preview?.title}
+        open={!!preview}
+        destroyOnHidden
+        footer={null}
+        onCancel={() => showFit(null)}
+      >
+        {preview && (
+          <>
+            <Fitting3D
+              pieces={
+                preview.pieces || preview.pieceIds.map(find).filter(Boolean)
+              }
+            />
+            {preview.pieces && (
+              <small>
+                Approximate fit. Neutral layers complete the preview.
+              </small>
+            )}
           </>
         )}
       </Modal>
